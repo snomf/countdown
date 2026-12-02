@@ -50,6 +50,7 @@
         filter: saturate(0.9) contrast(0.95);
         box-shadow: 0 18px 40px rgba(27, 26, 25, 0.12);
         animation: drift 26s ease-in-out infinite alternate;
+        transition: opacity 0.4s ease;
       }
       .bg .one {
         top: 8%;
@@ -71,6 +72,13 @@
         transform: rotate(4deg);
         animation-duration: 28s;
         animation-delay: -12s;
+      }
+      .bg .solo {
+        top: 12%;
+        left: 50%;
+        width: clamp(170px, 26vw, 330px);
+        transform: translateX(-50%) rotate(-2deg);
+        animation-duration: 30s;
       }
       @keyframes drift {
         from { translate: 0 0; rotate: -1.5deg; }
@@ -94,7 +102,41 @@
         align-items: center;
         justify-content: center;
         text-align: center;
-        padding: 56px 22px 24px;
+        padding: 40px 22px 24px;
+      }
+
+      /* ---------- view switch ---------- */
+      .switch {
+        display: inline-flex;
+        gap: 3px;
+        padding: 4px;
+        border-radius: 99px;
+        background: #f6eeea;
+        border: 1px solid var(--line);
+        margin-bottom: 30px;
+      }
+      .switch button {
+        border: 0;
+        background: transparent;
+        color: var(--soft);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        padding: 7px 16px;
+        border-radius: 99px;
+        cursor: pointer;
+        transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      }
+      .switch button:hover { color: var(--ink); }
+      .switch button[aria-pressed="true"] {
+        background: #ffffff;
+        color: var(--ink);
+        box-shadow: 0 2px 8px rgba(27, 26, 25, 0.1);
+      }
+      .switch button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
 
       .timer {
@@ -164,8 +206,12 @@
         font-variant-numeric: tabular-nums;
       }
 
-      /* ---------- flight pill ---------- */
-      .pill-row {
+      /* ---------- pills ---------- */
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
         margin-top: 38px;
       }
       .pill {
@@ -183,6 +229,7 @@
         cursor: pointer;
         transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
       }
+      .pill[hidden] { display: none; }
       .pill:hover {
         background: #fbe2e1;
         box-shadow: 0 8px 18px rgba(226, 89, 93, 0.16);
@@ -191,6 +238,15 @@
       .pill:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 3px;
+      }
+      .pill.ghost {
+        background: #ffffff;
+        border-color: var(--line);
+        color: #514b47;
+      }
+      .pill.ghost:hover {
+        background: #fdf4f1;
+        box-shadow: 0 8px 18px rgba(27, 26, 25, 0.09);
       }
       .pill .tag {
         font-size: 10.5px;
@@ -202,15 +258,83 @@
         border-radius: 99px;
         padding: 3px 8px;
       }
-      .panel {
-        max-width: 380px;
+
+      /* ---------- flight card ---------- */
+      .flight {
+        width: min(340px, 100%);
         margin: 16px auto 0;
-        font-size: 14.5px;
-        line-height: 1.55;
-        color: var(--soft);
+        padding: 16px 18px 18px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fffdfc;
+        box-shadow: 0 10px 26px rgba(27, 26, 25, 0.06);
+        text-align: left;
         display: none;
       }
-      .panel.open { display: block; }
+      .flight.open { display: block; }
+      .flight .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--soft);
+      }
+      .flight .head b {
+        font-size: 13px;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .legs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .leg { flex: 1; }
+      .leg .code {
+        display: block;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .leg .time {
+        display: block;
+        margin-top: 2px;
+        font-size: 15px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .leg .day {
+        display: block;
+        margin-top: 2px;
+        font-size: 12.5px;
+        color: var(--soft);
+      }
+      .leg.to { text-align: right; }
+      .dash {
+        flex: 0 0 34px;
+        height: 1px;
+        background: var(--line);
+        position: relative;
+      }
+      .dash::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: -2.5px;
+        width: 6px;
+        height: 6px;
+        border-top: 1px solid #cdbfb8;
+        border-right: 1px solid #cdbfb8;
+        transform: rotate(45deg);
+      }
 
       /* ---------- footer ---------- */
       footer {
@@ -245,36 +369,58 @@
     </style>
   </head>
   <body>
-    <div class="bg" aria-hidden="true">
-      <img class="one" src="https://s3.us-east-1.amazonaws.com/cdn.designcrowd.com/blog/airbnb-logo-history/Color-Airbnb-Logo.jpg" alt="" onerror="this.remove()" />
-      <img class="two" src="https://cdn.crowdriff.com/default/52e607e4-6e97-f6ba-8faa-e2a2fd1ec16a/1440.jpg" alt="" onerror="this.remove()" />
-      <img class="three" src="https://a0.muscache.com/im/pictures/miso/Hosting-1068915600604496702/original/6bf9855f-9d2e-490b-aac4-d4023cb8c3c1.jpeg?im_w=2560" alt="" onerror="this.remove()" />
-    </div>
+    <div class="bg" id="bg" aria-hidden="true"></div>
 
     <main>
+      <nav class="switch" aria-label="Choose a countdown">
+        <button type="button" data-view="boston" aria-pressed="true">Boston</button>
+        <button type="button" data-view="chicago" aria-pressed="false">Chicago</button>
+      </nav>
+
       <div class="timer" id="timer" aria-hidden="true">
         <span id="d">0</span><span class="unit">d</span><span id="h">00</span><span class="unit">h</span><span id="m">00</span><span class="unit">m</span><span id="s">00</span><span class="unit">s</span>
       </div>
       <p class="sr-only" id="sr"></p>
 
-      <p class="date">January 16, 2027 - the Boston trip</p>
+      <p class="date" id="date">January 16, 2027 - the Boston trip</p>
 
       <section class="progress" aria-label="Trip planning progress">
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar">
           <div class="fill" id="fill"></div>
         </div>
         <div class="bar-labels">
-          <span>Nov 15, 11:45am</span>
+          <span id="from">Nov 15, 11:45am</span>
           <span class="pct" id="pct">0%</span>
-          <span>Jan 16 · 11:30am</span>
+          <span id="to">Jan 16 · 11:30am</span>
         </div>
       </section>
 
-      <div class="pill-row">
-        <button class="pill" id="flightBtn" aria-expanded="false" aria-controls="flightPanel">
-          Flight details <span class="tag">Soon</span>
+      <div class="actions">
+        <button class="pill" id="flightBtn" aria-expanded="false" aria-controls="flightPanel" hidden>
+          Flight details <span class="tag">AA 1277</span>
         </button>
-        <p class="panel" id="flightPanel">the info will go here when we decide what the plan will be: expanded trip, flights, etc</p>
+        <button class="pill ghost" id="airbnbBtn" hidden>Timer to Airbnb →</button>
+        <button class="pill ghost" id="chicagoBtn" hidden>← Back to Chicago</button>
+      </div>
+
+      <div class="flight" id="flightPanel">
+        <div class="head">
+          <b>American Airlines 1277</b>
+          <span>Economy / Coach</span>
+        </div>
+        <div class="legs">
+          <div class="leg">
+            <span class="code">BOS</span>
+            <span class="time">5:52pm</span>
+            <span class="day">Mon, Jan 18</span>
+          </div>
+          <span class="dash" aria-hidden="true"></span>
+          <div class="leg to">
+            <span class="code">ORD</span>
+            <span class="time">8:09pm</span>
+            <span class="day">Mon, Jan 18</span>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -282,8 +428,54 @@
 
     <script>
       (function () {
-        var START = new Date('2026-11-15T11:45:00-05:00').getTime();
-        var TARGET = new Date('2027-01-16T11:30:00-05:00').getTime();
+        var BEAN = 'https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SmabpEne6_VUHsF8TUcb5AHB5D1JX04FrWHV0ePNZ4GBRX_P9_rhWXYFJtoVMuKpu8ZAxpQTi6Rmw2Oc4AkzFF4JtoVDHOXM21AxpEuEog_Ak-UmEL7BZfzPISbQMD2JoDepnaRMoUs6I=s680-w680-h510';
+
+        var VIEWS = {
+          boston: {
+            date: 'January 16, 2027 - the Boston trip',
+            title: 'Boston countdown',
+            target: new Date('2027-01-16T11:30:00-05:00').getTime(),
+            start: new Date('2026-11-15T11:45:00-05:00').getTime(),
+            from: 'Nov 15, 11:45am',
+            to: 'Jan 16 · 11:30am',
+            images: [
+              'https://s3.us-east-1.amazonaws.com/cdn.designcrowd.com/blog/airbnb-logo-history/Color-Airbnb-Logo.jpg',
+              'https://cdn.crowdriff.com/default/52e607e4-6e97-f6ba-8faa-e2a2fd1ec16a/1440.jpg',
+              'https://a0.muscache.com/im/pictures/miso/Hosting-1068915600604496702/original/6bf9855f-9d2e-490b-aac4-d4023cb8c3c1.jpeg?im_w=2560'
+            ],
+            flight: false,
+            airbnb: false,
+            back: false
+          },
+          chicago: {
+            date: 'January 18, 2027 - landing in Chicago',
+            title: 'Chicago countdown',
+            target: new Date('2027-01-18T20:09:00-06:00').getTime(),
+            start: new Date('2027-01-16T11:30:00-05:00').getTime(),
+            from: 'Jan 16 · 11:30am',
+            to: 'Jan 18 · 8:09pm',
+            images: [BEAN],
+            flight: true,
+            airbnb: true,
+            back: false
+          },
+          airbnb: {
+            date: 'January 20, 2027 - the Airbnb',
+            title: 'Airbnb countdown',
+            target: new Date('2027-01-20T13:00:00-06:00').getTime(),
+            start: new Date('2027-01-18T20:09:00-06:00').getTime(),
+            from: 'Jan 18 · 8:09pm',
+            to: 'Jan 20 · 1pm',
+            images: [
+              'https://a0.muscache.com/im/pictures/miso/Hosting-917160370919077890/original/8a6dde74-cceb-4514-b6ba-f49b8125a4ac.jpeg?im_w=2560',
+              'https://a0.muscache.com/im/pictures/miso/Hosting-917160370919077890/original/f75fb854-ee63-4979-b138-127fdc8d48c0.jpeg?im_w=2560',
+              BEAN
+            ],
+            flight: false,
+            airbnb: false,
+            back: true
+          }
+        };
 
         var el = {
           d: document.getElementById('d'),
@@ -294,19 +486,65 @@
           fill: document.getElementById('fill'),
           pct: document.getElementById('pct'),
           bar: document.getElementById('bar'),
-          since: document.getElementById('since')
+          since: document.getElementById('since'),
+          date: document.getElementById('date'),
+          from: document.getElementById('from'),
+          to: document.getElementById('to'),
+          bg: document.getElementById('bg'),
+          flightBtn: document.getElementById('flightBtn'),
+          flightPanel: document.getElementById('flightPanel'),
+          airbnbBtn: document.getElementById('airbnbBtn'),
+          chicagoBtn: document.getElementById('chicagoBtn')
         };
 
+        var view = VIEWS.boston;
         var lastSec = -1;
         var lastMin = -1;
 
         function pad(n) { return (n < 10 ? '0' : '') + n; }
 
+        function paintImages(list) {
+          el.bg.textContent = '';
+          var slots = ['one', 'two', 'three'];
+          list.forEach(function (src, i) {
+            var img = document.createElement('img');
+            img.className = list.length === 1 ? 'solo' : slots[i] || 'two';
+            img.alt = '';
+            img.onerror = function () { this.remove(); };
+            img.src = src;
+            el.bg.appendChild(img);
+          });
+        }
+
+        function setView(name) {
+          view = VIEWS[name] || VIEWS.boston;
+
+          document.title = view.title;
+          el.date.textContent = view.date;
+          el.from.textContent = view.from;
+          el.to.textContent = view.to;
+
+          el.flightBtn.hidden = !view.flight;
+          el.airbnbBtn.hidden = !view.airbnb;
+          el.chicagoBtn.hidden = !view.back;
+
+          if (!view.flight) {
+            el.flightPanel.classList.remove('open');
+            el.flightBtn.setAttribute('aria-expanded', 'false');
+          }
+
+          paintImages(view.images);
+
+          lastSec = -1;
+          lastMin = -1;
+          tick();
+        }
+
         function tick() {
           var now = Date.now();
 
           // countdown
-          var left = Math.max(0, TARGET - now);
+          var left = Math.max(0, view.target - now);
           var total = Math.floor(left / 1000);
           if (total !== lastSec) {
             lastSec = total;
@@ -321,18 +559,19 @@
 
             if (Math.floor(total / 60) !== lastMin) {
               lastMin = Math.floor(total / 60);
-              el.sr.textContent = days + ' days, ' + hrs + ' hours, ' + min + ' minutes until January 16, 2027.';
+              el.sr.textContent = days + ' days, ' + hrs + ' hours, ' + min + ' minutes until ' + view.date + '.';
             }
           }
 
           // progress
-          var pct = Math.max(0, Math.min(100, ((now - START) / (TARGET - START)) * 100));
+          var span = view.target - view.start;
+          var pct = span > 0 ? Math.max(0, Math.min(100, ((now - view.start) / span) * 100)) : 100;
           el.fill.style.width = pct.toFixed(3) + '%';
           el.pct.textContent = pct.toFixed(5) + '%';
           el.bar.setAttribute('aria-valuenow', Math.round(pct));
 
           // count up since the first visit
-          var past = Math.max(0, now - START);
+          var past = Math.max(0, now - VIEWS.boston.start);
           var pSec = Math.floor(past / 1000);
           var pDays = Math.floor(pSec / 86400);
           var pHrs = Math.floor((pSec % 86400) / 3600);
@@ -341,8 +580,32 @@
           el.since.innerHTML = '<b>' + pDays + 'd ' + pHrs + 'h ' + pMin + 'm ' + pad(pSecs) + 's</b> since our last kiss ';
         }
 
-        tick();
+        setView('boston');
         setInterval(tick, 500);
+
+        // ---------- view switch ----------
+        Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (btn) {
+          btn.addEventListener('click', function () {
+            Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (b) {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            setView(btn.dataset.view);
+          });
+        });
+
+        el.airbnbBtn.addEventListener('click', function () {
+          Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (b) {
+            b.setAttribute('aria-pressed', 'false');
+          });
+          setView('airbnb');
+        });
+
+        el.chicagoBtn.addEventListener('click', function () {
+          Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (b) {
+            b.setAttribute('aria-pressed', b.dataset.view === 'chicago' ? 'true' : 'false');
+          });
+          setView('chicago');
+        });
 
         // ---------- confetti ----------
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -405,15 +668,12 @@
           requestAnimationFrame(frame);
         }
 
-        // ---------- flight pill ----------
-        var btn = document.getElementById('flightBtn');
-        var panel = document.getElementById('flightPanel');
-
-        btn.addEventListener('click', function (e) {
-          var open = panel.classList.toggle('open');
-          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        // ---------- flight details ----------
+        el.flightBtn.addEventListener('click', function (e) {
+          var open = el.flightPanel.classList.toggle('open');
+          el.flightBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
           if (open) {
-            var r = btn.getBoundingClientRect();
+            var r = el.flightBtn.getBoundingClientRect();
             confetti(r.left + r.width / 2, r.top + r.height / 2);
           }
         });
