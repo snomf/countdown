@@ -414,7 +414,7 @@
         </button>
         <button class="pill ghost" id="airbnbBtn" hidden>Timer to Airbnb →</button>
         <button class="pill ghost" id="chicagoBtn" hidden>← Back to Chicago</button>
-        <button class="pill ghost" id="fastBtn" aria-pressed="false" title="Runs the clock fast, then slows as it closes in. Resets on reload.">
+        <button class="pill ghost" id="fastBtn" aria-pressed="false" title="Runs the clock fast, then crawls near the end. Turning it off or reloading returns the real countdown.">
           Fast mode <span class="tag" id="fastTag" hidden></span>
         </button>
       </div>
@@ -523,27 +523,29 @@
         var lastMin = -1;
 
         var FAST_MULT = 60000;
+        var FLOOR = 0.02; // the warp can never eat the last 2% of the real countdown
         var warps = {};
 
         function pad(n) { return (n < 10 ? '0' : '') + n; }
 
         function warpOf(key) {
           if (!warps[key]) {
-            warps[key] = { on: false, offset: 0, base: 0, omax: 0, tau: 1, t0: 0 };
+            warps[key] = { on: false, base: 0, tau: 1, t0: 0 };
           }
           return warps[key];
         }
 
-        // Remaining time for a view. Fast mode warps the clock forward along an
-        // exponential curve: gain = C * (1 - e^(-t/tau)), so the countdown runs
-        // at FAST_MULT x at first and keeps slowing as it closes in, without
-        // ever overshooting the target.
+        // Remaining time for a view. Fast mode warps the clock down along an
+        // exponential curve, but toward a floor: 2% of the real countdown, which
+        // keeps shrinking on its own. So it runs at FAST_MULT x, keeps slowing
+        // as it closes in, and ends up crawling just under the real clock
+        // instead of ever reaching zero. Only the real date can hit zero.
         function remainingNow(v) {
           var w = warpOf(v.key);
           var real = Math.max(0, v.target - Date.now());
-          if (!w.on) return Math.max(0, real - w.offset);
+          if (!w.on) return real;
           var t = Date.now() - w.t0;
-          return Math.max(0, w.base - w.omax * (1 - Math.exp(-t / w.tau)));
+          return Math.max(0, real * FLOOR + w.base * Math.exp(-t / w.tau));
         }
 
         function fmtMult(m) {
@@ -632,7 +634,7 @@
 
           // live warp speed
           if (w.on) {
-            var mult = 1 + (w.omax / w.tau) * Math.exp(-(now - w.t0) / w.tau);
+            var mult = FLOOR + (w.base / w.tau) * Math.exp(-(now - w.t0) / w.tau);
             el.fastTag.textContent = '×' + fmtMult(mult);
           }
 
@@ -677,16 +679,14 @@
         el.fastBtn.addEventListener('click', function () {
           var w = warpOf(view.key);
           var real = Math.max(0, view.target - Date.now());
-          var left = remainingNow(view);
 
           if (w.on) {
-            // turning it off freezes the time gained, then runs at 1x again
+            // off: hand the clock back to the real countdown
             w.on = false;
-            w.offset = Math.max(0, real - left);
-          } else if (left > 0) {
-            w.base = left;
-            w.omax = left;
-            w.tau = Math.max(left / FAST_MULT, 8);
+          } else if (real > 0) {
+            // start from the real countdown and drop at FAST_MULT x
+            w.base = real * (1 - FLOOR);
+            w.tau = Math.max(real / FAST_MULT, 8);
             w.t0 = Date.now();
             w.on = true;
           }
