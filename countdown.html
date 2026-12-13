@@ -73,6 +73,14 @@
         animation-duration: 28s;
         animation-delay: -12s;
       }
+      .bg .four {
+        bottom: 10%;
+        right: 6%;
+        width: clamp(120px, 17vw, 230px);
+        transform: rotate(-5deg);
+        animation-duration: 33s;
+        animation-delay: -18s;
+      }
       .bg .solo {
         top: 12%;
         left: 50%;
@@ -90,6 +98,8 @@
       @media (max-width: 720px) {
         .bg img { opacity: 0.32; }
         .bg .three { display: none; }
+        .bg .four { display: none; }
+        .switch button { font-size: 12px; padding: 7px 12px; }
       }
 
       /* ---------- content ---------- */
@@ -108,6 +118,8 @@
       /* ---------- view switch ---------- */
       .switch {
         display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
         gap: 3px;
         padding: 4px;
         border-radius: 99px;
@@ -158,7 +170,8 @@
       .timer .unit:last-child { margin-right: 0; }
 
       .date {
-        margin: 22px 0 0;
+        max-width: 40ch;
+        margin: 22px auto 0;
         font-size: 13px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
@@ -272,19 +285,23 @@
         letter-spacing: 0.06em;
       }
 
-      /* ---------- flight card ---------- */
-      .flight {
+      /* ---------- flight cards ---------- */
+      .flight-panel {
         width: min(340px, 100%);
         margin: 16px auto 0;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .flight-panel.open { display: flex; }
+      .flight {
         padding: 16px 18px 18px;
         border: 1px solid var(--line);
         border-radius: 16px;
         background: #fffdfc;
         box-shadow: 0 10px 26px rgba(27, 26, 25, 0.06);
         text-align: left;
-        display: none;
       }
-      .flight.open { display: block; }
       .flight .head {
         display: flex;
         justify-content: space-between;
@@ -297,12 +314,39 @@
         text-transform: uppercase;
         color: var(--soft);
       }
+      .flight .head .title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
       .flight .head b {
         font-size: 13px;
         letter-spacing: 0.02em;
         text-transform: none;
         color: var(--ink);
         font-weight: 600;
+      }
+      .flight .num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0;
+        color: #ffffff;
+        background: linear-gradient(140deg, #d9a520, #e2595d);
+        flex: 0 0 auto;
+      }
+      .flight .meta {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 11.5px;
+        letter-spacing: 0.02em;
+        color: var(--soft);
       }
       .legs {
         display: flex;
@@ -349,6 +393,100 @@
         transform: rotate(45deg);
       }
 
+      /* ---------- extravagant mode (back to Providence) ---------- */
+      body.hero {
+        --accent: #c08a12;
+        --accent-soft: #fdf5df;
+        --line: #ecd9a6;
+        --track: #f7edd2;
+        --soft: #8e7a4f;
+        background:
+          radial-gradient(60% 50% at 15% 8%, rgba(226, 89, 93, 0.16), transparent 70%),
+          radial-gradient(55% 45% at 85% 6%, rgba(212, 160, 23, 0.24), transparent 70%),
+          radial-gradient(70% 55% at 50% 108%, rgba(139, 166, 201, 0.2), transparent 70%),
+          linear-gradient(160deg, #fffdf6 0%, #fdf3e7 45%, #fbeef1 100%);
+        transition: background 0.5s ease;
+      }
+      body.hero main { padding-top: 46px; }
+      body.hero .timer { filter: drop-shadow(0 8px 26px rgba(212, 160, 23, 0.25)); }
+      body.hero .timer > span:not(.unit) {
+        background: linear-gradient(100deg, #a8740b 0%, #e2595d 34%, #d9a520 62%, #a8740b 100%);
+        background-size: 240% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        animation: shimmer 7s linear infinite;
+      }
+      @keyframes shimmer {
+        from { background-position: 0% 0; }
+        to { background-position: 240% 0; }
+      }
+      body.hero .switch { background: rgba(255, 253, 246, 0.85); }
+      body.hero .bar .fill {
+        background: linear-gradient(90deg, #f4d78a, #d9a520 45%, #e2595d);
+        box-shadow: 0 0 16px rgba(212, 160, 23, 0.45);
+      }
+      body.hero .flight {
+        background: linear-gradient(160deg, #fffdf7, #fffaf0);
+        box-shadow: 0 14px 32px rgba(212, 160, 23, 0.16);
+      }
+      body.hero .pill.ghost { background: rgba(255, 253, 246, 0.9); }
+
+      .ribbon {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0 0;
+        padding: 7px 18px;
+        border: 1px solid #ecd9a6;
+        border-radius: 99px;
+        background: linear-gradient(100deg, #fdf3d6, #fbe9c8, #fdf3d6);
+        box-shadow: 0 8px 22px rgba(212, 160, 23, 0.18);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #8a6a12;
+      }
+      .ribbon[hidden] { display: none; }
+
+      .sparkles {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.7s ease;
+      }
+      body.hero .sparkles { opacity: 1; }
+      .sparkles::before,
+      .sparkles::after {
+        content: "";
+        position: absolute;
+        inset: -20%;
+        background-image:
+          radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.5px, transparent 2.4px),
+          radial-gradient(circle, rgba(217, 165, 32, 0.8) 0 1.8px, transparent 2.6px),
+          radial-gradient(circle, rgba(226, 89, 93, 0.55) 0 1.3px, transparent 2.1px);
+        background-size: 190px 190px, 280px 280px, 150px 150px;
+        background-position: 0 0, 70px 110px, 40px 30px;
+        animation: twinkle 6.5s ease-in-out infinite alternate, sweep 32s linear infinite;
+      }
+      .sparkles::after { animation-delay: -3.2s, -12s; opacity: 0.7; }
+      @keyframes twinkle {
+        from { opacity: 0.25; }
+        to { opacity: 0.85; }
+      }
+      @keyframes sweep {
+        from { background-position: 0 0, 70px 110px, 40px 30px; }
+        to { background-position: 0 -190px, 70px -170px, 40px -120px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body.hero .timer > span:not(.unit) { animation: none; }
+        .sparkles::before, .sparkles::after { animation: none; opacity: 0.5; }
+      }
+
       /* ---------- footer ---------- */
       footer {
         position: relative;
@@ -383,17 +521,21 @@
   </head>
   <body>
     <div class="bg" id="bg" aria-hidden="true"></div>
+    <div class="sparkles" aria-hidden="true"></div>
 
     <main>
       <nav class="switch" aria-label="Choose a countdown">
         <button type="button" data-view="boston" aria-pressed="true">Boston</button>
         <button type="button" data-view="chicago" aria-pressed="false">Chicago</button>
+        <button type="button" data-view="providence" aria-pressed="false">Back2Providence</button>
       </nav>
 
       <div class="timer" id="timer" aria-hidden="true">
         <span id="d">0</span><span class="unit">d</span><span id="h">00</span><span class="unit">h</span><span id="m">00</span><span class="unit">m</span><span id="s">00</span><span class="unit">s</span>
       </div>
       <p class="sr-only" id="sr"></p>
+
+      <p class="ribbon" id="ribbon" hidden>the last visit for a while</p>
 
       <p class="date" id="date">January 16, 2027 - the Boston trip</p>
 
@@ -410,7 +552,7 @@
 
       <div class="actions">
         <button class="pill" id="flightBtn" aria-expanded="false" aria-controls="flightPanel" hidden>
-          Flight details <span class="tag">AA 1277</span>
+          Flight details <span class="tag" id="flightTag">AA 1277</span>
         </button>
         <button class="pill ghost" id="airbnbBtn" hidden>Timer to Airbnb →</button>
         <button class="pill ghost" id="chicagoBtn" hidden>← Back to Chicago</button>
@@ -419,25 +561,7 @@
         </button>
       </div>
 
-      <div class="flight" id="flightPanel">
-        <div class="head">
-          <b>American Airlines 1277</b>
-          <span>Economy / Coach</span>
-        </div>
-        <div class="legs">
-          <div class="leg">
-            <span class="code">BOS</span>
-            <span class="time">5:52pm</span>
-            <span class="day">Mon, Jan 18</span>
-          </div>
-          <span class="dash" aria-hidden="true"></span>
-          <div class="leg to">
-            <span class="code">ORD</span>
-            <span class="time">8:09pm</span>
-            <span class="day">Mon, Jan 18</span>
-          </div>
-        </div>
-      </div>
+      <div class="flight-panel" id="flightPanel"></div>
     </main>
 
     <footer id="since">Counting up from our last kiss</footer>
@@ -460,7 +584,8 @@
               'https://cdn.crowdriff.com/default/52e607e4-6e97-f6ba-8faa-e2a2fd1ec16a/1440.jpg',
               'https://a0.muscache.com/im/pictures/miso/Hosting-1068915600604496702/original/6bf9855f-9d2e-490b-aac4-d4023cb8c3c1.jpeg?im_w=2560'
             ],
-            flight: false,
+            flight: [],
+            tag: '',
             airbnb: false,
             back: false
           },
@@ -473,7 +598,16 @@
             from: 'Jan 16 · 11:30am',
             to: 'Jan 18 · 8:09pm',
             images: [BEAN],
-            flight: true,
+            flight: [
+              {
+                num: 1,
+                name: 'American Airlines 1277',
+                fare: 'Economy / Coach',
+                from: { code: 'BOS', time: '5:52pm', day: 'Mon, Jan 18' },
+                to: { code: 'ORD', time: '8:09pm', day: 'Mon, Jan 18' }
+              }
+            ],
+            tag: 'AA 1277',
             airbnb: true,
             back: false
           },
@@ -490,9 +624,51 @@
               'https://a0.muscache.com/im/pictures/miso/Hosting-917160370919077890/original/f75fb854-ee63-4979-b138-127fdc8d48c0.jpeg?im_w=2560',
               BEAN
             ],
-            flight: false,
+            flight: [],
+            tag: '',
             airbnb: false,
             back: true
+          },
+          providence: {
+            key: 'providence',
+            date: 'February 5, 2027 - Back2Providence',
+            title: 'Back2Providence countdown',
+            target: new Date('2027-02-05T10:37:00-05:00').getTime(),
+            // the bar runs from the same day Boston starts, then restarts
+            // when Boston lands on Jan 16
+            start: new Date('2026-11-15T11:45:00-05:00').getTime(),
+            restart: new Date('2027-01-16T11:30:00-05:00').getTime(),
+            from: 'Nov 15 · 11:45am',
+            fromAlt: 'Jan 16 · 11:30am',
+            to: 'Feb 5 · 10:37am',
+            images: [
+              'https://a0.muscache.com/im/pictures/airflow/Hosting-53128852/original/12191544-f09f-4f36-a4f7-bf95abca815f.jpg?im_w=720',
+              'https://a0.muscache.com/im/pictures/airflow/Hosting-53128852/original/ca4b8690-9dcb-4cf2-8d13-9dc5587e6bc1.jpg?im_w=1200',
+              'https://a0.muscache.com/im/pictures/airflow/Hosting-53128852/original/20a7b8a3-3d55-4d86-91bb-2e56a52362a9.jpg?im_w=720',
+              'https://a0.muscache.com/im/pictures/airflow/Hosting-53128852/original/0ae43b09-42cb-4944-a9b4-ab1b35925cbb.jpg?im_w=1200'
+            ],
+            flight: [
+              {
+                num: 1,
+                name: 'United Airlines 2603',
+                fare: 'Basic Economy',
+                from: { code: 'ORD', time: '7:10am', day: 'Fri, Feb 5' },
+                to: { code: 'BOS', time: '10:37am', day: 'Fri, Feb 5' },
+                meta: 'Boeing 737-800 · 2h 27m'
+              },
+              {
+                num: 2,
+                name: 'United Airlines 375',
+                fare: 'Basic Economy',
+                from: { code: 'BOS', time: '1:24pm', day: 'Mon, Feb 8' },
+                to: { code: 'ORD', time: '3:26pm', day: 'Mon, Feb 8' },
+                meta: 'Boeing 737-900 · 3h 2m'
+              }
+            ],
+            tag: 'UA 2603',
+            hero: true,
+            airbnb: false,
+            back: false
           }
         };
 
@@ -514,6 +690,8 @@
           flightPanel: document.getElementById('flightPanel'),
           airbnbBtn: document.getElementById('airbnbBtn'),
           chicagoBtn: document.getElementById('chicagoBtn'),
+          ribbon: document.getElementById('ribbon'),
+          flightTag: document.getElementById('flightTag'),
           fastBtn: document.getElementById('fastBtn'),
           fastTag: document.getElementById('fastTag')
         };
@@ -521,6 +699,24 @@
         var view = VIEWS.boston;
         var lastSec = -1;
         var lastMin = -1;
+        var lastSince = '';
+
+        // Time we spend apart, so the kiss counter knows when to count and
+        // when to say "right now": Nov 15 until Boston lands, then Jan 24
+        // noon until the Feb 5 landing, then from Feb 8 noon on.
+        var APART = [
+          [new Date('2026-11-15T11:45:00-05:00').getTime(), new Date('2027-01-16T11:30:00-05:00').getTime()],
+          [new Date('2027-01-24T12:00:00-05:00').getTime(), new Date('2027-02-05T10:37:00-05:00').getTime()],
+          [new Date('2027-02-08T12:00:00-05:00').getTime(), Infinity]
+        ];
+
+        // null means we are together right now, so there is no gap to count.
+        function kissAnchor(now) {
+          for (var i = 0; i < APART.length; i++) {
+            if (now >= APART[i][0] && now < APART[i][1]) return APART[i][0];
+          }
+          return null;
+        }
 
         var FAST_MULT = 60000;
         var FLOOR = 0.02; // the warp can never eat the last 2% of the real countdown
@@ -565,7 +761,7 @@
 
         function paintImages(list) {
           el.bg.textContent = '';
-          var slots = ['one', 'two', 'three'];
+          var slots = ['one', 'two', 'three', 'four'];
           list.forEach(function (src, i) {
             var img = document.createElement('img');
             img.className = list.length === 1 ? 'solo' : slots[i] || 'two';
@@ -573,6 +769,35 @@
             img.onerror = function () { this.remove(); };
             img.src = src;
             el.bg.appendChild(img);
+          });
+        }
+
+        function renderFlights(list) {
+          el.flightPanel.textContent = '';
+          var numbered = list.length > 1;
+          list.forEach(function (f) {
+            var card = document.createElement('div');
+            card.className = 'flight';
+            card.innerHTML =
+              '<div class="head"><span class="title">' +
+                (numbered ? '<span class="num">' + f.num + '</span>' : '') +
+                '<b>' + f.name + '</b></span>' +
+                '<span>' + f.fare + '</span></div>' +
+              '<div class="legs">' +
+                '<div class="leg">' +
+                  '<span class="code">' + f.from.code + '</span>' +
+                  '<span class="time">' + f.from.time + '</span>' +
+                  '<span class="day">' + f.from.day + '</span>' +
+                '</div>' +
+                '<span class="dash" aria-hidden="true"></span>' +
+                '<div class="leg to">' +
+                  '<span class="code">' + f.to.code + '</span>' +
+                  '<span class="time">' + f.to.time + '</span>' +
+                  '<span class="day">' + f.to.day + '</span>' +
+                '</div>' +
+              '</div>' +
+              (f.meta ? '<div class="meta">' + f.meta + '</div>' : '');
+            el.flightPanel.appendChild(card);
           });
         }
 
@@ -584,11 +809,16 @@
           el.from.textContent = view.from;
           el.to.textContent = view.to;
 
-          el.flightBtn.hidden = !view.flight;
+          el.flightBtn.hidden = !view.flight.length;
+          el.flightTag.textContent = view.tag || '';
           el.airbnbBtn.hidden = !view.airbnb;
           el.chicagoBtn.hidden = !view.back;
 
-          if (!view.flight) {
+          document.body.classList.toggle('hero', !!view.hero);
+          el.ribbon.hidden = !view.hero;
+
+          renderFlights(view.flight);
+          if (!view.flight.length) {
             el.flightPanel.classList.remove('open');
             el.flightBtn.setAttribute('aria-expanded', 'false');
           }
@@ -598,6 +828,7 @@
 
           lastSec = -1;
           lastMin = -1;
+          lastSince = '';
           tick();
         }
 
@@ -626,7 +857,12 @@
           }
 
           // progress
-          var span = view.target - view.start;
+          var restarted = view.restart && now >= view.restart;
+          var barStart = restarted ? view.restart : view.start;
+          if (restarted && view.fromAlt && el.from.textContent !== view.fromAlt) {
+            el.from.textContent = view.fromAlt;
+          }
+          var span = view.target - barStart;
           var pct = span > 0 ? Math.max(0, Math.min(100, ((span - left) / span) * 100)) : 100;
           el.fill.style.width = pct.toFixed(3) + '%';
           el.pct.textContent = pct.toFixed(5) + '%';
@@ -638,14 +874,25 @@
             el.fastTag.textContent = '×' + fmtMult(mult);
           }
 
-          // count up since the first visit
-          var past = Math.max(0, now - VIEWS.boston.start);
-          var pSec = Math.floor(past / 1000);
-          var pDays = Math.floor(pSec / 86400);
-          var pHrs = Math.floor((pSec % 86400) / 3600);
-          var pMin = Math.floor((pSec % 3600) / 60);
-          var pSecs = pSec % 60;
-          el.since.innerHTML = '<b>' + pDays + 'd ' + pHrs + 'h ' + pMin + 'm ' + pad(pSecs) + 's</b> since our last kiss ';
+          // count up since our last kiss, or say it is right now when we
+          // are in the same place
+          var anchor = kissAnchor(now);
+          var sinceHTML;
+          if (anchor === null) {
+            sinceHTML = 'our last kiss is <b>right now</b>';
+          } else {
+            var past = Math.max(0, now - anchor);
+            var pSec = Math.floor(past / 1000);
+            var pDays = Math.floor(pSec / 86400);
+            var pHrs = Math.floor((pSec % 86400) / 3600);
+            var pMin = Math.floor((pSec % 3600) / 60);
+            var pSecs = pSec % 60;
+            sinceHTML = '<b>' + pDays + 'd ' + pHrs + 'h ' + pMin + 'm ' + pad(pSecs) + 's</b> since our last kiss';
+          }
+          if (sinceHTML !== lastSince) {
+            lastSince = sinceHTML;
+            el.since.innerHTML = sinceHTML;
+          }
         }
 
         setView('boston');
@@ -658,6 +905,9 @@
               b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
             });
             setView(btn.dataset.view);
+            if (btn.dataset.view === 'providence') {
+              confetti(window.innerWidth / 2, window.innerHeight * 0.32);
+            }
           });
         });
 
@@ -698,6 +948,7 @@
         // ---------- confetti ----------
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var colors = ['#e2595d', '#f0b3b0', '#f6d6a8', '#9fc4b8', '#8ba6c9', '#1b1a19'];
+        var heroColors = ['#d9a520', '#f4d78a', '#fff3c4', '#b8860b', '#e2595d', '#1b1a19'];
 
         function confetti(x, y) {
           if (reduce) return;
@@ -711,6 +962,7 @@
           ctx.scale(dpr, dpr);
 
           var parts = [];
+          var palette = document.body.classList.contains('hero') ? heroColors : colors;
           for (var i = 0; i < 90; i++) {
             var angle = Math.random() * Math.PI * 2;
             var speed = 4 + Math.random() * 9;
@@ -723,7 +975,7 @@
               h: 3 + Math.random() * 5,
               rot: Math.random() * Math.PI,
               vr: (Math.random() - 0.5) * 0.3,
-              color: colors[(Math.random() * colors.length) | 0],
+              color: palette[(Math.random() * palette.length) | 0],
               life: 1
             });
           }
